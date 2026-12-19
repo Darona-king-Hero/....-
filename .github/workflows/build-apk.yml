@@ -80,13 +80,21 @@ jobs:
                   }
               }
           EOF
+          cat > kotlinfix.gradle <<'EOF'
+          configurations.all {
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+          }
+          EOF
           cat header.gradle build.gradle > build.gradle.new
           mv build.gradle.new build.gradle
           sed -i '/^android {/r packaging.gradle' build.gradle
-          rm header.gradle packaging.gradle
+          cat kotlinfix.gradle >> build.gradle
+          rm header.gradle packaging.gradle kotlinfix.gradle
           sed -i 's/compileSdkVersion 29/compileSdkVersion 33/' build.gradle
           grep -n compileSdkVersion build.gradle
           grep -n packagingOptions build.gradle
+          grep -n kotlin-stdlib-jdk build.gradle
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
