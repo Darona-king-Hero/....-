@@ -73,11 +73,20 @@ jobs:
               }
           }
           EOF
+          cat > packaging.gradle <<'EOF'
+              packagingOptions {
+                  resources {
+                      excludes += ['META-INF/DEPENDENCIES', 'META-INF/LICENSE', 'META-INF/LICENSE.txt', 'META-INF/NOTICE', 'META-INF/NOTICE.txt']
+                  }
+              }
+          EOF
           cat header.gradle build.gradle > build.gradle.new
           mv build.gradle.new build.gradle
-          rm header.gradle
+          sed -i '/^android {/r packaging.gradle' build.gradle
+          rm header.gradle packaging.gradle
           sed -i 's/compileSdkVersion 29/compileSdkVersion 33/' build.gradle
           grep -n compileSdkVersion build.gradle
+          grep -n packagingOptions build.gradle
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
