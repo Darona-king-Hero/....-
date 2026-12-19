@@ -34,7 +34,20 @@ jobs:
       - name: Unpack source and add build config
         run: |
           set -e
-          unzip -q J2me_Builder_IDE_v1_9_22_source_codes_.zip
+          ZIP=""
+          for f in *.zip; do
+            if unzip -l "$f" 2>/dev/null | grep -q "build.gradle"; then
+              ZIP="$f"
+              break
+            fi
+          done
+          if [ -z "$ZIP" ]; then
+            echo "Không tìm thấy file zip hợp lệ có build.gradle. Các file zip hiện có:"
+            ls -la *.zip || true
+            exit 1
+          fi
+          echo "Dùng file: $ZIP"
+          unzip -q "$ZIP"
           cat > settings.gradle <<'EOF'
           rootProject.name = 'J2meBuilderIDE'
           dependencyResolutionManagement {
